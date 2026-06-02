@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.egg-info/
+
+# Banco local
+*.db
+mercadogo.db
+
+# Ambiente
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Docker
+postgres_data/

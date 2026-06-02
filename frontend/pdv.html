@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDV - MercadoGO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header-goias">
+    <div class="header-estrelas">★ ★ ★<br>★ ★</div>
+    <div class="header-faixas">
+      <div class="faixa-verde"></div>
+      <div class="faixa-amarela"></div>
+    </div>
+    <div class="header-titulo">
+      <h1>MercadoGO</h1>
+      <p>ERP e PDV Distribuído</p>
+    </div>
+  </header>
+  <nav class="menu-topo">
+    <a href="erp.html">ERP Central</a>
+    <a href="pdv.html" class="ativo">PDV</a>
+    <a href="relatorios.html">Relatórios</a>
+  </nav>
+
+  <main class="conteudo">
+    <div id="msg" class="msg hidden"></div>
+
+    <section class="painel">
+      <h2>Identificação do caixa</h2>
+      <div class="inline">
+        <div><label>Loja</label><select id="sel_loja"></select></div>
+        <div><label>PDV</label><select id="sel_pdv"></select></div>
+        <button type="button" id="btn-sync" class="primario">Sincronizar atualizações</button>
+      </div>
+      <p id="sync-info" class="msg info hidden"></p>
+    </section>
+
+    <section class="painel">
+      <h2>Busca de produto</h2>
+      <div class="inline">
+        <div><label>Código de barras</label><input id="codigo" autofocus></div>
+        <div><label>Quantidade</label><input id="qtd" type="number" min="1" value="1"></div>
+        <button type="button" id="btn-buscar">Buscar Produto</button>
+        <button type="button" id="btn-add" class="primario">Adicionar ao Carrinho</button>
+      </div>
+      <p id="produto-info" class="hidden"></p>
+    </section>
+
+    <section class="painel">
+      <h2>Carrinho</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>Código</th><th>Produto</th><th>Qtd</th><th>Unitário</th><th>Subtotal</th><th></th></tr>
+        </thead>
+        <tbody id="tb-carrinho"></tbody>
+      </table>
+      <div class="total-pdv">Total: R$ <span id="total">0,00</span></div>
+      <div class="inline">
+        <button type="button" id="btn-limpar">Limpar Carrinho</button>
+        <button type="button" id="btn-finalizar" class="primario">Finalizar Venda</button>
+      </div>
+    </section>
+
+    <section class="painel">
+      <h2>Pagamento</h2>
+      <label>Forma de pagamento</label>
+      <select id="pagamento">
+        <option value="dinheiro">Dinheiro</option>
+        <option value="cartao_credito">Cartão de crédito</option>
+        <option value="cartao_debito">Cartão de débito</option>
+        <option value="pix" selected>PIX</option>
+      </select>
+    </section>
+
+    <section class="painel hidden" id="sec-comprovante">
+      <h2>Comprovante</h2>
+      <div id="comprovante" class="comprovante"></div>
+    </section>
+  </main>
+
+  <footer class="rodape">MercadoGO © PDV</footer>
+  <script src="pdv.js"></script>
+</body>
+</html>

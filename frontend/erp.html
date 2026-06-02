@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP Central - MercadoGO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header-goias">
+    <div class="header-estrelas">★ ★ ★<br>★ ★</div>
+    <div class="header-faixas">
+      <div class="faixa-verde"></div>
+      <div class="faixa-amarela"></div>
+    </div>
+    <div class="header-titulo">
+      <h1>MercadoGO</h1>
+      <p>ERP e PDV Distribuído</p>
+    </div>
+  </header>
+  <nav class="menu-topo">
+    <a href="erp.html" class="ativo">ERP Central</a>
+    <a href="pdv.html">PDV</a>
+    <a href="relatorios.html">Relatórios</a>
+  </nav>
+
+  <main class="conteudo">
+    <div id="msg" class="msg hidden"></div>
+
+    <section class="painel">
+      <h2>Cadastrar Produto</h2>
+      <form id="form-produto" class="grid-form">
+        <div><label>Código de barras</label><input id="p_codigo" required></div>
+        <div><label>Nome</label><input id="p_nome" required></div>
+        <div><label>Preço (R$)</label><input id="p_preco" type="number" step="0.01" min="0" required></div>
+        <div><label>Estoque</label><input id="p_estoque" type="number" min="0" value="0" required></div>
+        <div><label>Estoque mínimo</label><input id="p_est_min" type="number" min="0" value="5" required></div>
+        <div><button type="submit" class="primario">Cadastrar Produto</button></div>
+      </form>
+    </section>
+
+    <section class="painel">
+      <h2>Produtos</h2>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>ID</th><th>Código</th><th>Nome</th><th>Preço</th><th>Estoque</th>
+            <th>Est. mín.</th><th>Status</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tb-produtos"></tbody>
+      </table>
+    </section>
+
+    <section class="painel">
+      <h2>Cadastrar Loja</h2>
+      <form id="form-loja" class="grid-form">
+        <div><label>Nome da loja</label><input id="l_nome" required></div>
+        <div><label>Endereço</label><input id="l_endereco" required></div>
+        <div><button type="submit" class="primario">Cadastrar Loja</button></div>
+      </form>
+      <h3>Lojas cadastradas</h3>
+      <table class="tabela">
+        <thead><tr><th>ID</th><th>Nome</th><th>Endereço</th><th>Ativa</th></tr></thead>
+        <tbody id="tb-lojas"></tbody>
+      </table>
+    </section>
+
+    <section class="painel">
+      <h2>Cadastrar PDV</h2>
+      <form id="form-pdv" class="grid-form">
+        <div><label>Loja</label><select id="pdv_loja" required></select></div>
+        <div><label>Nome do PDV</label><input id="pdv_nome" required></div>
+        <div><label>Código do PDV</label><input id="pdv_codigo" required></div>
+        <div><button type="submit" class="primario">Cadastrar PDV</button></div>
+      </form>
+      <h3>PDVs cadastrados</h3>
+      <table class="tabela">
+        <thead>
+          <tr><th>ID</th><th>Loja</th><th>Nome</th><th>Código</th><th>Ativo</th><th>Último sync</th></tr>
+        </thead>
+        <tbody id="tb-pdvs"></tbody>
+      </table>
+    </section>
+
+    <section class="painel">
+      <h2>Sincronização pendente</h2>
+      <table class="tabela">
+        <thead><tr><th>ID</th><th>Tipo</th><th>Descrição</th><th>Status</th><th>Criado em</th></tr></thead>
+        <tbody id="tb-sync"></tbody>
+      </table>
+    </section>
+
+    <section class="painel">
+      <h2>Vendas recebidas</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>ID</th><th>Data</th><th>Loja</th><th>PDV</th><th>Total</th><th>Pagamento</th><th>Sync</th></tr>
+        </thead>
+        <tbody id="tb-vendas"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="rodape">MercadoGO © Sistema didático - Goiás</footer>
+  <script src="erp.js"></script>
+</body>
+</html>

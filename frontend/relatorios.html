@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios - MercadoGO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header-goias">
+    <div class="header-estrelas">★ ★ ★<br>★ ★</div>
+    <div class="header-faixas">
+      <div class="faixa-verde"></div>
+      <div class="faixa-amarela"></div>
+    </div>
+    <div class="header-titulo">
+      <h1>MercadoGO</h1>
+      <p>ERP e PDV Distribuído</p>
+    </div>
+  </header>
+  <nav class="menu-topo">
+    <a href="erp.html">ERP Central</a>
+    <a href="pdv.html">PDV</a>
+    <a href="relatorios.html" class="ativo">Relatórios</a>
+  </nav>
+
+  <main class="conteudo">
+    <div id="msg" class="msg hidden"></div>
+
+    <div class="cards" id="cards-resumo"></div>
+
+    <section class="painel">
+      <h2>Vendas recentes</h2>
+      <table class="tabela">
+        <thead><tr><th>ID</th><th>Data</th><th>Loja</th><th>PDV</th><th>Total</th><th>Pagamento</th></tr></thead>
+        <tbody id="tb-vendas"></tbody>
+      </table>
+    </section>
+
+    <section class="painel">
+      <h2>Vendas por loja</h2>
+      <table class="tabela">
+        <thead><tr><th>Loja</th><th>Qtd vendas</th><th>Total vendido</th></tr></thead>
+        <tbody id="tb-loja"></tbody>
+      </table>
+    </section>
+
+    <section class="painel">
+      <h2>Vendas por PDV</h2>
+      <table class="tabela">
+        <thead><tr><th>PDV</th><th>Loja</th><th>Qtd vendas</th><th>Total vendido</th></tr></thead>
+        <tbody id="tb-pdv"></tbody>
+      </table>
+    </section>
+
+    <section class="painel">
+      <h2>Produtos com estoque baixo</h2>
+      <table class="tabela">
+        <thead><tr><th>Código</th><th>Produto</th><th>Estoque</th><th>Mínimo</th></tr></thead>
+        <tbody id="tb-baixo"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="rodape">MercadoGO © Relatórios</footer>
+  <script src="relatorios.js"></script>
+</body>
+</html>
