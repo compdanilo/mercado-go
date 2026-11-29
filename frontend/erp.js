@@ -1,7 +1,4 @@
-/**
- * ERP Central - MercadoGO
- */
-const API_URL = "http://localhost:8000";
+const API_URL = "";
 
 const msg = document.getElementById("msg");
 
@@ -10,6 +7,10 @@ function mostrar(texto, tipo = "info") {
   msg.className = `msg ${tipo}`;
   msg.classList.remove("hidden");
   setTimeout(() => msg.classList.add("hidden"), 6000);
+}
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function moeda(v) {
@@ -33,7 +34,7 @@ async function api(url, opts = {}) {
 async function carregarLojasSelect() {
   const lojas = await api("/lojas");
   const sel = document.getElementById("pdv_loja");
-  sel.innerHTML = lojas.map((l) => `<option value="${l.id}">${l.nome}</option>`).join("");
+  sel.innerHTML = lojas.map((l) => `<option value="${l.id}">${esc(l.nome)}</option>`).join("");
 }
 
 async function carregarProdutos() {
@@ -43,8 +44,8 @@ async function carregarProdutos() {
       (p) => `
     <tr>
       <td>${p.id}</td>
-      <td>${p.codigo_barras}</td>
-      <td>${p.nome}</td>
+      <td>${esc(p.codigo_barras)}</td>
+      <td>${esc(p.nome)}</td>
       <td>R$ ${moeda(p.preco)}</td>
       <td>${p.estoque}</td>
       <td>${p.estoque_minimo}</td>
@@ -98,7 +99,7 @@ window.desativarProduto = async (id) => {
 async function carregarLojas() {
   const lista = await api("/lojas");
   document.getElementById("tb-lojas").innerHTML =
-    lista.map((l) => `<tr><td>${l.id}</td><td>${l.nome}</td><td>${l.endereco}</td><td>${l.ativa ? "Sim" : "Não"}</td></tr>`).join("") ||
+    lista.map((l) => `<tr><td>${l.id}</td><td>${esc(l.nome)}</td><td>${esc(l.endereco)}</td><td>${l.ativa ? "Sim" : "Não"}</td></tr>`).join("") ||
     "<tr><td colspan='4'>Nenhuma loja.</td></tr>";
 }
 
@@ -107,7 +108,7 @@ async function carregarPdvs() {
   document.getElementById("tb-pdvs").innerHTML = lista
     .map(
       (p) => `<tr>
-      <td>${p.id}</td><td>${p.loja_nome || "-"}</td><td>${p.nome}</td><td>${p.codigo}</td>
+      <td>${p.id}</td><td>${p.loja_nome || "-"}</td><td>${esc(p.nome)}</td><td>${esc(p.codigo)}</td>
       <td>${p.ativo ? "Sim" : "Não"}</td>
       <td>${p.ultimo_sync ? dataBR(p.ultimo_sync) : "Nunca"}</td>
     </tr>`
@@ -123,8 +124,8 @@ async function carregarSync() {
       : lista
           .map(
             (s) => `<tr>
-        <td>${s.id}</td><td>${s.tipo}</td><td>${s.descricao}</td>
-        <td>${s.status}</td><td>${dataBR(s.criado_em)}</td>
+        <td>${s.id}</td><td>${esc(s.tipo)}</td><td>${esc(s.descricao)}</td>
+        <td>${esc(s.status)}</td><td>${dataBR(s.criado_em)}</td>
       </tr>`
           )
           .join("");
@@ -138,8 +139,8 @@ async function carregarVendas() {
       : lista
           .map(
             (v) => `<tr>
-        <td>${v.id}</td><td>${dataBR(v.data_venda)}</td><td>${v.loja_nome}</td>
-        <td>${v.pdv_nome}</td><td>R$ ${moeda(v.total)}</td><td>${v.forma_pagamento}</td>
+        <td>${v.id}</td><td>${dataBR(v.data_venda)}</td><td>${esc(v.loja_nome)}</td>
+        <td>${esc(v.pdv_nome)}</td><td>R$ ${moeda(v.total)}</td><td>${esc(v.forma_pagamento)}</td>
         <td>${v.status_sync}</td>
       </tr>`
           )

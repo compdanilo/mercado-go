@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -17,7 +17,6 @@ def listar(db: Session = Depends(get_db)):
 def buscar_codigo(codigo_barras: str, db: Session = Depends(get_db)):
     p = crud.get_produto_codigo(db, codigo_barras)
     if not p:
-        from fastapi import HTTPException
         raise HTTPException(404, f"Produto '{codigo_barras}' não encontrado.")
     return p
 

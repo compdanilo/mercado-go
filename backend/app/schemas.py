@@ -1,12 +1,9 @@
-"""Schemas Pydantic v2."""
-
 from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
 
-# --- Loja ---
 class LojaBase(BaseModel):
     nome: str
     endereco: str
@@ -29,7 +26,6 @@ class LojaResponse(LojaBase):
     model_config = {"from_attributes": True}
 
 
-# --- PDV ---
 class PDVBase(BaseModel):
     loja_id: int
     nome: str
@@ -55,7 +51,6 @@ class PDVResponse(PDVBase):
     model_config = {"from_attributes": True}
 
 
-# --- Produto ---
 class ProdutoBase(BaseModel):
     codigo_barras: str
     nome: str
@@ -84,7 +79,6 @@ class ProdutoResponse(ProdutoBase):
     model_config = {"from_attributes": True}
 
 
-# --- Venda ---
 class ItemVendaCreate(BaseModel):
     produto_id: int
     quantidade: int = Field(gt=0)
@@ -124,7 +118,6 @@ class VendaResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# --- Estoque ---
 class EstoqueUpdate(BaseModel):
     estoque: int = Field(ge=0)
 
@@ -140,7 +133,6 @@ class EstoqueResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# --- Sincronização ---
 class SincronizacaoResponse(BaseModel):
     id: int
     tipo: str
@@ -154,7 +146,6 @@ class SincronizacaoResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# --- Relatórios ---
 class ResumoRelatorio(BaseModel):
     total_vendido: float
     quantidade_vendas: int

@@ -1,5 +1,3 @@
-"""Aplicação principal MercadoGO."""
-
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -23,7 +21,6 @@ from app.routers import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Cria tabelas e dados de exemplo se banco vazio
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
@@ -67,12 +64,11 @@ def raiz():
 
 @app.get("/painel")
 def painel():
-    """Atalho para o ERP no navegador."""
     return RedirectResponse(url="/erp.html")
 
 
 def _frontend_dir():
-    """Local: mercado-go/frontend | Docker: /app/frontend."""
+    # local: ../frontend, docker: /app/frontend
     base = Path(__file__).resolve().parent.parent
     for path in (base.parent / "frontend", base / "frontend"):
         if path.is_dir():

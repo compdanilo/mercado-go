@@ -1,5 +1,3 @@
-"""Regras de negócio e acesso ao banco."""
-
 from datetime import datetime
 from typing import List, Optional
 
@@ -22,7 +20,6 @@ from app.schemas import (
 FORMAS_PAGAMENTO = {"dinheiro", "cartao_credito", "cartao_debito", "pix"}
 
 
-# --- Helpers sincronização ---
 def criar_sync(
     db: Session,
     tipo: str,
@@ -30,7 +27,6 @@ def criar_sync(
     entidade_id: int,
     descricao: str,
 ):
-    """Registra item na fila simulada de sincronização."""
     sync = Sincronizacao(
         tipo=tipo,
         entidade=entidade,
@@ -42,7 +38,6 @@ def criar_sync(
     return sync
 
 
-# --- Lojas ---
 def get_lojas(db: Session):
     return db.query(Loja).order_by(Loja.nome).all()
 
@@ -70,7 +65,6 @@ def update_loja(db: Session, loja_id: int, dados: LojaUpdate):
     return loja
 
 
-# --- PDVs ---
 def get_pdvs(db: Session):
     return db.query(PDV).options(joinedload(PDV.loja)).order_by(PDV.nome).all()
 
@@ -89,9 +83,16 @@ def get_pdv(db: Session, pdv_id: int):
     return db.query(PDV).options(joinedload(PDV.loja)).filter(PDV.id == pdv_id).first()
 
 
+def _checar_codigo_pdv(db: Session, loja_id: int, codigo: str):
+    existe = db.query(PDV).filter(PDV.loja_id == loja_id, PDV.codigo == codigo).first()
+    if existe:
+        raise HTTPException(400, f"Já existe PDV com código '{codigo}' nesta loja.")
+
+
 def create_pdv(db: Session, dados: PDVCreate):
     if not get_loja(db, dados.loja_id):
         raise HTTPException(404, "Loja não encontrada.")
+    _checar_codigo_pdv(db, dados.loja_id, dados.codigo)
     pdv = PDV(**dados.model_dump())
     db.add(pdv)
     db.commit()
@@ -103,13 +104,14 @@ def update_pdv(db: Session, pdv_id: int, dados: PDVUpdate):
     pdv = get_pdv(db, pdv_id)
     if not pdv:
         raise HTTPException(404, "PDV não encontrado.")
+    if dados.codigo and dados.codigo != pdv.codigo:
+        _checar_codigo_pdv(db, pdv.loja_id, dados.codigo)
     for k, v in dados.model_dump(exclude_unset=True).items():
         setattr(pdv, k, v)
     db.commit()
     return get_pdv(db, pdv_id)
 
 
-# --- Produtos ---
 def get_produtos(db: Session, apenas_ativos: bool = False):
     q = db.query(Produto)
     if apenas_ativos:
@@ -180,7 +182,6 @@ def update_produto(db: Session, produto_id: int, dados: ProdutoUpdate):
 
 
 def delete_produto(db: Session, produto_id: int):
-    """Marca produto como inativo."""
     produto = get_produto_id(db, produto_id)
     if not produto:
         raise HTTPException(404, "Produto não encontrado.")
@@ -197,7 +198,6 @@ def delete_produto(db: Session, produto_id: int):
     return produto
 
 
-# --- Estoque ---
 def get_estoque(db: Session):
     return get_produtos(db)
 
@@ -231,7 +231,6 @@ def update_estoque_produto(db: Session, produto_id: int, dados: EstoqueUpdate):
     return produto
 
 
-# --- Vendas ---
 def get_venda(db: Session, venda_id: int):
     return (
         db.query(Venda)
@@ -297,24 +296,34 @@ def create_venda(db: Session, dados: VendaCreate):
         raise HTTPException(404, "PDV não encontrado.")
     if pdv.loja_id != dados.loja_id:
         raise HTTPException(400, "PDV não pertence à loja informada.")
+    if not loja.ativa:
+        raise HTTPException(400, "Loja inativa.")
+    if not pdv.ativo:
+        raise HTTPException(400, "PDV inativo.")
     if not dados.itens:
         raise HTTPException(400, "A venda deve ter pelo menos um item.")
 
+    # soma itens repetidos do mesmo produto
+    quantidades = {}
+    for item in dados.itens:
+        quantidades[item.produto_id] = quantidades.get(item.produto_id, 0) + item.quantidade
+
     total = 0.0
     linhas = []
-    for item in dados.itens:
-        produto = get_produto_id(db, item.produto_id)
+    for produto_id, qtd in quantidades.items():
+        produto = get_produto_id(db, produto_id)
         if not produto or not produto.ativo:
-            raise HTTPException(404, f"Produto id {item.produto_id} inexistente ou inativo.")
-        if item.quantidade > produto.estoque:
+            raise HTTPException(404, f"Produto id {produto_id} inexistente ou inativo.")
+        if qtd > produto.estoque:
             raise HTTPException(
                 400,
                 f"Estoque insuficiente para '{produto.nome}'. "
-                f"Disponível: {produto.estoque}, solicitado: {item.quantidade}.",
+                f"Disponível: {produto.estoque}, solicitado: {qtd}.",
             )
-        subtotal = produto.preco * item.quantidade
+        subtotal = round(produto.preco * qtd, 2)
         total += subtotal
-        linhas.append((produto, item.quantidade, subtotal))
+        linhas.append((produto, qtd, subtotal))
+    total = round(total, 2)
 
     venda = Venda(
         loja_id=dados.loja_id,
@@ -327,6 +336,18 @@ def create_venda(db: Session, dados: VendaCreate):
     db.flush()
 
     for produto, qtd, subtotal in linhas:
+        # desconta direto no banco só se ainda tiver estoque
+        baixou = (
+            db.query(Produto)
+            .filter(Produto.id == produto.id, Produto.estoque >= qtd)
+            .update(
+                {Produto.estoque: Produto.estoque - qtd, Produto.atualizado_em: datetime.utcnow()},
+                synchronize_session=False,
+            )
+        )
+        if not baixou:
+            db.rollback()
+            raise HTTPException(400, f"Estoque insuficiente para '{produto.nome}'.")
         db.add(
             ItemVenda(
                 venda_id=venda.id,
@@ -336,8 +357,6 @@ def create_venda(db: Session, dados: VendaCreate):
                 subtotal=subtotal,
             )
         )
-        produto.estoque -= qtd
-        produto.atualizado_em = datetime.utcnow()
 
     criar_sync(
         db,
@@ -351,7 +370,6 @@ def create_venda(db: Session, dados: VendaCreate):
     return get_venda(db, venda.id)
 
 
-# --- Sincronização ---
 def get_sync_pendentes(db: Session):
     return (
         db.query(Sincronizacao)
@@ -362,7 +380,7 @@ def get_sync_pendentes(db: Session):
 
 
 def get_sync_pdv(db: Session, pdv_id: int):
-  # PDV recebe todas pendentes (simulação distribuída simples)
+    # por enquanto todo PDV recebe todas as pendências
     return get_sync_pendentes(db)
 
 
@@ -388,7 +406,6 @@ def aplicar_todas_sync(db: Session, pdv_id: Optional[int] = None):
     return [aplicar_sync(db, sid, pdv_id) for sid in ids]
 
 
-# --- Relatórios ---
 def relatorio_resumo(db: Session):
     total_vendido = db.query(func.coalesce(func.sum(Venda.total), 0)).scalar() or 0
     qtd_vendas = db.query(func.count(Venda.id)).scalar() or 0
@@ -451,7 +468,6 @@ def relatorio_vendas_por_pdv(db: Session):
     ]
 
 
-# --- Seed ---
 def seed_se_necessario(db: Session):
     if db.query(Loja).count() > 0:
         return

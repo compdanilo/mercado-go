@@ -1,5 +1,3 @@
-"""Modelos ORM do MercadoGO."""
-
 from datetime import datetime
 
 from sqlalchemy import (
@@ -11,6 +9,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -31,6 +30,7 @@ class Loja(Base):
 
 class PDV(Base):
     __tablename__ = "pdvs"
+    __table_args__ = (UniqueConstraint("loja_id", "codigo", name="uq_pdv_loja_codigo"),)
 
     id = Column(Integer, primary_key=True, index=True)
     loja_id = Column(Integer, ForeignKey("lojas.id"), nullable=False)

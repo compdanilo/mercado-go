@@ -1,5 +1,3 @@
-"""Conexão com banco: SQLite local ou PostgreSQL via DATABASE_URL."""
-
 import os
 
 from sqlalchemy import create_engine
@@ -17,7 +15,6 @@ Base = declarative_base()
 
 
 def get_db():
-    """Sessão por requisição (dependência FastAPI)."""
     db = SessionLocal()
     try:
         yield db

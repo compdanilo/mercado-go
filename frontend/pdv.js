@@ -1,7 +1,4 @@
-/**
- * PDV - MercadoGO
- */
-const API_URL = "http://localhost:8000";
+const API_URL = "";
 
 const msg = document.getElementById("msg");
 let produtoAtual = null;
@@ -19,6 +16,10 @@ function mostrar(texto, tipo = "info") {
   msg.className = `msg ${tipo}`;
   msg.classList.remove("hidden");
   setTimeout(() => msg.classList.add("hidden"), 6000);
+}
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function moeda(v) {
@@ -47,7 +48,7 @@ function renderCarrinho() {
   document.getElementById("tb-carrinho").innerHTML = carrinho
     .map(
       (item, idx) => `<tr>
-      <td>${item.codigo_barras}</td><td>${item.nome}</td><td>${item.quantidade}</td>
+      <td>${esc(item.codigo_barras)}</td><td>${esc(item.nome)}</td><td>${item.quantidade}</td>
       <td>R$ ${moeda(item.preco)}</td><td>R$ ${moeda(item.preco * item.quantidade)}</td>
       <td><button type="button" class="alerta" data-idx="${idx}">Remover</button></td>
     </tr>`
@@ -65,7 +66,7 @@ function renderCarrinho() {
 async function carregarLojas() {
   const lojas = await api("/lojas");
   const sel = document.getElementById("sel_loja");
-  sel.innerHTML = lojas.map((l) => `<option value="${l.id}">${l.nome}</option>`).join("");
+  sel.innerHTML = lojas.map((l) => `<option value="${l.id}">${esc(l.nome)}</option>`).join("");
   sel.onchange = carregarPdvsLoja;
   await carregarPdvsLoja();
 }
@@ -74,7 +75,7 @@ async function carregarPdvsLoja() {
   const lojaId = document.getElementById("sel_loja").value;
   const pdvs = await api(`/pdvs/loja/${lojaId}`);
   const sel = document.getElementById("sel_pdv");
-  sel.innerHTML = pdvs.map((p) => `<option value="${p.id}">${p.nome} (${p.codigo})</option>`).join("");
+  sel.innerHTML = pdvs.map((p) => `<option value="${p.id}">${esc(p.nome)} (${esc(p.codigo)})</option>`).join("");
 }
 
 async function buscarProduto() {
@@ -84,7 +85,7 @@ async function buscarProduto() {
     produtoAtual = await api(`/produtos/${encodeURIComponent(codigo)}`);
     if (!produtoAtual.ativo) throw new Error("Produto inativo.");
     const info = document.getElementById("produto-info");
-    info.textContent = `${produtoAtual.nome} — R$ ${moeda(produtoAtual.preco)} — Estoque: ${produtoAtual.estoque}`;
+    info.textContent = `${esc(produtoAtual.nome)} — R$ ${moeda(produtoAtual.preco)} — Estoque: ${produtoAtual.estoque}`;
     info.className = "msg info";
     info.classList.remove("hidden");
   } catch (err) {
@@ -144,7 +145,7 @@ async function finalizarVenda() {
     const pdvNome = document.getElementById("sel_pdv").selectedOptions[0].text;
     let linhasItens = "Itens:\n";
     venda.itens.forEach((i) => {
-      linhasItens += `${i.produto_nome} | ${i.quantidade} | R$ ${moeda(i.preco_unitario)} | R$ ${moeda(i.subtotal)}\n`;
+      linhasItens += `${esc(i.produto_nome)} | ${i.quantidade} | R$ ${moeda(i.preco_unitario)} | R$ ${moeda(i.subtotal)}\n`;
     });
 
     document.getElementById("comprovante").textContent =

@@ -1,7 +1,4 @@
-/**
- * Relatórios - MercadoGO
- */
-const API_URL = "http://localhost:8000";
+const API_URL = "";
 
 const msg = document.getElementById("msg");
 
@@ -9,6 +6,10 @@ function mostrar(texto, tipo = "erro") {
   msg.textContent = texto;
   msg.className = `msg ${tipo}`;
   msg.classList.remove("hidden");
+}
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function moeda(v) {
@@ -49,21 +50,21 @@ async function carregar() {
         : vendas
             .map(
               (v) => `<tr>
-          <td>${v.id}</td><td>${dataBR(v.data_venda)}</td><td>${v.loja_nome}</td>
-          <td>${v.pdv_nome}</td><td>R$ ${moeda(v.total)}</td><td>${v.forma_pagamento}</td>
+          <td>${v.id}</td><td>${dataBR(v.data_venda)}</td><td>${esc(v.loja_nome)}</td>
+          <td>${esc(v.pdv_nome)}</td><td>R$ ${moeda(v.total)}</td><td>${esc(v.forma_pagamento)}</td>
         </tr>`
             )
             .join("");
 
     document.getElementById("tb-loja").innerHTML = porLoja
       .map(
-        (l) => `<tr><td>${l.loja_nome}</td><td>${l.quantidade_vendas}</td><td>R$ ${moeda(l.total_vendido)}</td></tr>`
+        (l) => `<tr><td>${esc(l.loja_nome)}</td><td>${l.quantidade_vendas}</td><td>R$ ${moeda(l.total_vendido)}</td></tr>`
       )
       .join("");
 
     document.getElementById("tb-pdv").innerHTML = porPdv
       .map(
-        (p) => `<tr><td>${p.pdv_nome}</td><td>${p.loja_nome}</td><td>${p.quantidade_vendas}</td><td>R$ ${moeda(p.total_vendido)}</td></tr>`
+        (p) => `<tr><td>${esc(p.pdv_nome)}</td><td>${esc(p.loja_nome)}</td><td>${p.quantidade_vendas}</td><td>R$ ${moeda(p.total_vendido)}</td></tr>`
       )
       .join("");
 
@@ -72,7 +73,7 @@ async function carregar() {
         ? "<tr><td colspan='4'>Nenhum produto com estoque baixo.</td></tr>"
         : baixo
             .map(
-              (p) => `<tr><td>${p.codigo_barras}</td><td>${p.nome}</td><td>${p.estoque}</td><td>${p.estoque_minimo}</td></tr>`
+              (p) => `<tr><td>${esc(p.codigo_barras)}</td><td>${esc(p.nome)}</td><td>${p.estoque}</td><td>${p.estoque_minimo}</td></tr>`
             )
             .join("");
   } catch (err) {
